@@ -1,0 +1,25 @@
+# fly.toml generated for Fly.io
+app = "netstat-backend"
+
+[build]
+  image = "netstat-backend:latest"
+
+[env]
+  PORT = "8080"
+
+[[services]]
+  internal_port = 8000
+  protocol = "tcp"
+
+  [[services.ports]]
+    handlers = ["http"]
+    port = 80
+
+  [[services.ports]]
+    handlers = ["tls"]
+    port = 443
+
+  [[services.tcp_checks]]
+    interval = 10000
+    timeout = 2000
+*** End Patch
