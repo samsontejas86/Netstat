@@ -6,7 +6,7 @@ import LanIcon from '@mui/icons-material/Lan';
 import SecurityIcon from '@mui/icons-material/Security';
 import SpeedIcon from '@mui/icons-material/Speed';
 import WifiIcon from '@mui/icons-material/Wifi';
-import { AppBar, Avatar, Box, Button, Card, CardContent, Chip, CircularProgress, Container, CssBaseline, Divider, IconButton, Paper, Stack, Toolbar, Tooltip, Typography, Alert } from "@mui/material";
+import { Alert, AppBar, Avatar, Box, Button, Card, CardContent, Chip, CircularProgress, Container, CssBaseline, Divider, IconButton, Paper, Stack, Toolbar, Tooltip, Typography } from "@mui/material";
 import { ThemeProvider, createTheme } from '@mui/material/styles';
 import { motion } from "framer-motion";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -86,6 +86,7 @@ function App() {
   const [showAllThroughput, setShowAllThroughput] = useState(false);
   const [showAllPackets, setShowAllPackets] = useState(false);
   const [showAllErrors, setShowAllErrors] = useState(false);
+  const [showAllTransmission, setShowAllTransmission] = useState(false);
 
   const wsRef = useRef(null);
   const didOpenRef = useRef(false);
@@ -260,7 +261,7 @@ function App() {
             >
           {/* Primary Network Card - adapt title & icon based on connection type */}
           <motion.div variants={cardVariants} initial="hidden" animate="visible">
-            <Card elevation={6} sx={{ borderRadius: 3, mb: 3, bgcolor: 'background.paper' }}>
+            <Card elevation={6} sx={{ borderRadius: 3, mb: 3, bgcolor: 'background.paper', maxHeight: 400, overflow: 'auto' }}>
               <CardContent>
                 <Box display="flex" alignItems="center" mb={1}>
                   {/** choose icon/title dynamically */}
@@ -283,8 +284,11 @@ function App() {
                     <Typography variant="body2">Signal: <AnimatedNumber value={wifi.signal_strength} color={getSignalRating(wifi.signal_strength).color} /> dBm</Typography>
                     <Typography variant="body2">Channel: {wifi.channel}</Typography>
                     <Typography variant="body2">Bandwidth: {wifi.bandwidth} MHz</Typography>
-                    <Typography variant="body2">Tx Rate: {wifi.tx_rate} Mbps</Typography>
-                    <Typography variant="body2">Rx Rate: {wifi.rx_rate} Mbps</Typography>
+                    <Typography variant="body2">Tx Rate: {wifi.tx_rate ? `${wifi.tx_rate} Mbps` : 'N/A'}</Typography>
+                    <Typography variant="body2">Rx Rate: {wifi.rx_rate ? `${wifi.rx_rate} Mbps` : 'N/A'}</Typography>
+                    <Typography variant="body2" color="primary.main" fontWeight={600}>
+                      Overall Speed: {wifi.tx_rate && wifi.rx_rate ? `${(wifi.tx_rate + wifi.rx_rate).toFixed(1)} Mbps` : 'N/A'}
+                    </Typography>
                     <Typography variant="body2">Security: <Chip label={wifi.security || 'Unknown'} color={wifi.security === 'WPA3' ? 'success' : wifi.security === 'WPA2' ? 'primary' : wifi.security === 'WPA' ? 'warning' : wifi.security === 'WEP' ? 'error' : 'default'} size="small" /></Typography>
                     <Chip label={getSignalRating(wifi.signal_strength).label} color={getSignalRating(wifi.signal_strength).color} size="small" sx={{ mt: 0.5 }} />
                   </>
@@ -304,7 +308,7 @@ function App() {
 
           {/* Bandwidth Card */}
           <motion.div variants={cardVariants} initial="hidden" animate="visible">
-            <Card elevation={6} sx={{ borderRadius: 3, mb: 3, bgcolor: 'background.paper' }}>
+            <Card elevation={6} sx={{ borderRadius: 3, mb: 3, bgcolor: 'background.paper', maxHeight: 400, overflow: 'auto' }}>
               <CardContent>
                 <Box display="flex" alignItems="center" mb={1}>
                   <SpeedIcon color="primary" sx={{ mr: 1 }} />
@@ -338,7 +342,7 @@ function App() {
 
           {/* Latency Card (with Jitter) */}
           <motion.div variants={cardVariants} initial="hidden" animate="visible">
-            <Card elevation={6} sx={{ borderRadius: 3, mb: 3, bgcolor: 'background.paper' }}>
+            <Card elevation={6} sx={{ borderRadius: 3, mb: 3, bgcolor: 'background.paper', maxHeight: 400, overflow: 'auto' }}>
               <CardContent>
                 <Box display="flex" alignItems="center" mb={1}>
                   <LanIcon color="primary" sx={{ mr: 1 }} />
@@ -370,7 +374,7 @@ function App() {
 
           {/* Devices Card */}
           <motion.div variants={cardVariants} initial="hidden" animate="visible">
-            <Card elevation={6} sx={{ borderRadius: 3, mb: 3, bgcolor: 'background.paper' }}>
+            <Card elevation={6} sx={{ borderRadius: 3, mb: 3, bgcolor: 'background.paper', maxHeight: 400, overflow: 'auto' }}>
               <CardContent>
                 <Box display="flex" alignItems="center" mb={1}>
                   <DevicesIcon color="primary" sx={{ mr: 1 }} />
@@ -402,7 +406,7 @@ function App() {
 
           {/* Security Info Card */}
           <motion.div variants={cardVariants} initial="hidden" animate="visible">
-            <Card elevation={6} sx={{ borderRadius: 3, mb: 3, bgcolor: 'background.paper' }}>
+            <Card elevation={6} sx={{ borderRadius: 3, mb: 3, bgcolor: 'background.paper', maxHeight: 400, overflow: 'auto' }}>
               <CardContent>
                 <Box display="flex" alignItems="center" mb={1}>
                   <SecurityIcon color="primary" sx={{ mr: 1 }} />
@@ -426,7 +430,7 @@ function App() {
 
           {/* Throughput Card */}
           <motion.div variants={cardVariants} initial="hidden" animate="visible">
-            <Card elevation={6} sx={{ borderRadius: 3, mb: 3, bgcolor: 'background.paper' }}>
+            <Card elevation={6} sx={{ borderRadius: 3, mb: 3, bgcolor: 'background.paper', maxHeight: 400, overflow: 'auto' }}>
               <CardContent>
                 <Box display="flex" alignItems="center" mb={1}>
                   <SpeedIcon color="primary" sx={{ mr: 1 }} />
@@ -454,7 +458,7 @@ function App() {
 
           {/* Packets Card */}
           <motion.div variants={cardVariants} initial="hidden" animate="visible">
-            <Card elevation={6} sx={{ borderRadius: 3, mb: 3, bgcolor: 'background.paper' }}>
+            <Card elevation={6} sx={{ borderRadius: 3, mb: 3, bgcolor: 'background.paper', maxHeight: 400, overflow: 'auto' }}>
               <CardContent>
                 <Box display="flex" alignItems="center" mb={1}>
                   <SpeedIcon color="primary" sx={{ mr: 1 }} />
@@ -485,7 +489,7 @@ function App() {
 
           {/* Errors Card */}
           <motion.div variants={cardVariants} initial="hidden" animate="visible">
-            <Card elevation={6} sx={{ borderRadius: 3, mb: 3, bgcolor: 'background.paper' }}>
+            <Card elevation={6} sx={{ borderRadius: 3, mb: 3, bgcolor: 'background.paper', maxHeight: 400, overflow: 'auto' }}>
               <CardContent>
                 <Box display="flex" alignItems="center" mb={1}>
                   <SpeedIcon color="primary" sx={{ mr: 1 }} />
@@ -516,7 +520,7 @@ function App() {
 
           {/* Transmission/Propagation Time Card */}
           <motion.div variants={cardVariants} initial="hidden" animate="visible">
-            <Card elevation={6} sx={{ borderRadius: 3, mb: 3, bgcolor: 'background.paper' }}>
+            <Card elevation={6} sx={{ borderRadius: 3, mb: 3, bgcolor: 'background.paper', maxHeight: 400, overflow: 'auto' }}>
               <CardContent>
                 <Box display="flex" alignItems="center" mb={1}>
                   <SpeedIcon color="primary" sx={{ mr: 1 }} />
@@ -525,17 +529,25 @@ function App() {
                 </Box>
                 <Typography variant="body2" color="text.secondary" mb={1}>Key timing metrics for each interface.</Typography>
                 <Divider sx={{ mb: 1 }} />
-                {bandwidthToShow.length === 0 ? <CircularProgress /> : bandwidthToShow.map((iface) => (
-                  <Box key={iface.interface} mb={1}>
-                    <Typography variant="subtitle2" color="text.secondary">{iface.interface}</Typography>
-                    <Typography variant="body2">
-                      Transmission Time: <span style={{ color: '#1976d2', fontWeight: 600 }}>{iface.transmission_time ? iface.transmission_time.toFixed(2) : 0} ms</span>
-                    </Typography>
-                    <Typography variant="body2">
-                      Propagation Time: <span style={{ color: '#388e3c', fontWeight: 600 }}>{iface.propagation_time ? iface.propagation_time.toFixed(6) : 0} ms</span>
-                    </Typography>
-                  </Box>
-                ))}
+                {(() => {
+                  const transmissionToShow = showAllTransmission ? sortedBandwidth : sortedBandwidth.slice(0, 5);
+                  return transmissionToShow.length === 0 ? <CircularProgress /> : transmissionToShow.map((iface) => (
+                    <Box key={iface.interface} mb={1}>
+                      <Typography variant="subtitle2" color="text.secondary">{iface.interface}</Typography>
+                      <Typography variant="body2">
+                        Transmission Time: <span style={{ color: '#1976d2', fontWeight: 600 }}>{iface.transmission_time ? iface.transmission_time.toFixed(2) : 0} ms</span>
+                      </Typography>
+                      <Typography variant="body2">
+                        Propagation Time: <span style={{ color: '#388e3c', fontWeight: 600 }}>{iface.propagation_time ? iface.propagation_time.toFixed(6) : 0} ms</span>
+                      </Typography>
+                    </Box>
+                  ));
+                })()}
+                {sortedBandwidth.length > 5 && (
+                  <Button size="small" onClick={() => setShowAllTransmission(v => !v)} sx={{ mt: 1 }}>
+                    {showAllTransmission ? "Show Less" : `Show More (${sortedBandwidth.length - 5})`}
+                  </Button>
+                )}
               </CardContent>
             </Card>
           </motion.div>
